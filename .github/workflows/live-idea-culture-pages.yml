@@ -1,0 +1,60 @@
+name: Publish Idea Culture to Pages
+on:
+  push:
+    branches: [pages/live-idea-culture]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: idea-culture-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/pages/live-idea-culture'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.endpoint.outputs.ready }}
+    env:
+      IDEA_API_URL: ${{ vars.IDEA_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the Worker before enabling publication
+        id: endpoint
+        run: |
+          if [ -z "$IDEA_API_URL" ]; then
+            echo "No Worker URL configured; validation only."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python scripts/build_live_pages.py
+          python scripts/check_live_pages_api.py
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Build and validate client bundle
+        run: |
+          IDEA_API_URL="${IDEA_API_URL:-https://example.workers.dev/api/idea}" python scripts/build_live_pages.py
+          node --check _pages/app.js
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.endpoint.outputs.ready == 'true'
+        with:
+          path: _pages
+  deploy:
+    if: needs.build.outputs.ready == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
