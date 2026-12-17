@@ -38,7 +38,7 @@ The key online files can be read in [online/](online/), and the complete hosted 
 
 ## Automated checks
 
-[GitHub Actions](https://github.com/9052g/assignment03-idea-culture/actions/workflows/idea-culture-checks.yml) checks that the local page loads and that the local and hosted idea APIs handle success and errors, using simulated model responses rather than real API keys. These checks do not deploy the site or change the online experience link.
+[GitHub Actions](https://github.com/9052g/assignment03-idea-culture/actions/workflows/idea-culture-checks.yml) checks that the local page loads and that the local and hosted idea APIs handle success and errors, using simulated model responses rather than real API keys. The playable version is published on ChatGPT Sites. GitHub hosts the source and runs the automated tests; it does not deploy this project through GitHub Pages.
 
 ## Limitations
 
