@@ -1,0 +1,37 @@
+name: Idea Culture checks
+
+on:
+  push:
+    paths:
+      - 'server.py'
+      - '*.html'
+      - 'tests/**'
+      - 'online/app/api/idea/**'
+      - '.github/workflows/idea-culture-checks.yml'
+  pull_request:
+    paths:
+      - 'server.py'
+      - '*.html'
+      - 'tests/**'
+      - 'online/app/api/idea/**'
+      - '.github/workflows/idea-culture-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run local HTTP smoke tests without a live model
+        run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run hosted API contract tests with fake provider responses
+        run: node --test tests/hosted-route.test.mjs
