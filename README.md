@@ -36,6 +36,10 @@ Open <http://127.0.0.1:8768/>. Stop the server with Ctrl+C. Input is sent to Oll
 
 The key online files can be read in [online/](online/), and the complete hosted application source is included in [online-source.zip](online-source.zip). Its `public/experience/` folder contains the online interface and `app/api/idea/route.ts` contains the server-side Google Gemini integration. The secret is not included. The root files and commands above remain the self-contained local Ollama version.
 
+## Automated checks
+
+[GitHub Actions](https://github.com/9052g/assignment03-idea-culture/actions/workflows/idea-culture-checks.yml) checks that the local page loads and that the local and hosted idea APIs handle success and errors, using simulated model responses rather than real API keys. The playable version is published on ChatGPT Sites. GitHub hosts the source and runs the automated tests; it does not deploy this project through GitHub Pages.
+
 ## Limitations
 
 The local version requires Ollama, and GitHub Pages cannot run its Python server or local model. The online version requires a reachable hosted service and Google Gemini. Either model may take time, fail, or produce weak associations. If the service is unavailable, users can plant and watch networks grow, but new associations require a working model. The screenshot and recording above show a run without needing the model. In another test, “雨天” (rainy day) and “拓扑” (topology) produced “液态几何” (liquid geometry), with the idea that raindrops redefine the shape of space. Outputs vary between runs.
